@@ -1,0 +1,623 @@
+/* ================================================================
+   app.css — GlucoGuide 디자인 시스템
+   다크 모바일 UI, CSS 변수 기반 테마 전환
+   ================================================================ */
+
+/* ── CSS 변수 (디자인 토큰) ──────────────────────────────────── */
+:root {
+  /* 배경 레이어 */
+  --surface:   #0f0f14;   /* 최하단 배경 */
+  --surface-2: #16161d;   /* 카드/패널 */
+  --surface-3: #1e1e28;   /* 입력필드/중첩 요소 */
+
+  /* 텍스트 */
+  --text-primary:  #e4e4e7;   /* 주 텍스트 */
+  --text-secondary:#a1a1aa;   /* 보조 텍스트 */
+  --text-muted:    #71717a;   /* 비활성/힌트 */
+
+  /* 테마 액센트 (JS에서 모드별로 동적 변경) */
+  --accent:     #10b981;              /* 기본: 에메랄드(general) */
+  --accent-dim: rgba(16,185,129,0.2); /* accent 20% 투명 */
+
+  /* 기타 */
+  --radius: 16px;
+  --radius-sm: 10px;
+  --border: rgba(255,255,255,0.06);
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+
+  /* 상태색 */
+  --danger:  #ef4444;
+  --warning: #f59e0b;
+  --success: #10b981;
+}
+
+/* ── 전역 리셋 ───────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  /* 모바일 탭 하이라이트 제거 */
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  /* 당겨서 새로고침 방지 */
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--surface);
+  color: var(--text-primary);
+  /* 최대 너비 430px, 중앙 정렬 */
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  /* 텍스트 선택 방지 (앱처럼) */
+  -webkit-user-select: none;
+  user-select: none;
+  /* 안티앨리어싱 */
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 스크롤바 완전 숨김 */
+::-webkit-scrollbar { display: none; }
+* { scrollbar-width: none; -ms-overflow-style: none; }
+
+/* ── 화면 전환 (.screen) ─────────────────────────────────────── */
+.screen {
+  display: none;
+  width: 100%;
+}
+
+/* 활성 화면: fadeUp 애니메이션으로 등장 */
+.screen.active {
+  display: block;
+  animation: fadeUp 0.3s ease forwards;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── 탭 버튼 ─────────────────────────────────────────────────── */
+.tab-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  flex: 1;
+  padding: 8px 4px 6px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 500;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.2s;
+}
+
+.tab-btn svg {
+  width: 22px;
+  height: 22px;
+  transition: color 0.2s;
+}
+
+/* 활성 탭: accent 색상 + 상단 밑줄 */
+.tab-btn.active {
+  color: var(--accent);
+}
+
+.tab-btn.active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 20%;
+  width: 60%;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 0 0 4px 4px;
+}
+
+/* ── Glow 카드 ───────────────────────────────────────────────── */
+.glow-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  transition: box-shadow 0.3s, border-color 0.3s;
+}
+
+.glow-card:active,
+.glow-card.highlighted {
+  border-color: var(--accent);
+  box-shadow: 0 0 20px var(--accent-dim);
+}
+
+/* ── CTA 펄스 버튼 ───────────────────────────────────────────── */
+.cta-pulse {
+  position: relative;
+  overflow: visible;
+}
+
+.cta-pulse::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  animation: pulseRing 2.5s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes pulseRing {
+  0%   { box-shadow: 0 0 0 0 var(--accent-dim); opacity: 1; }
+  50%  { box-shadow: 0 0 0 10px var(--accent-dim); opacity: 0.5; }
+  100% { box-shadow: 0 0 0 0 transparent; opacity: 0; }
+}
+
+/* ── 모달 오버레이 ───────────────────────────────────────────── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  z-index: 100;
+  align-items: flex-end;  /* 하단 시트 스타일 */
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-overlay.open {
+  display: flex;
+  animation: fadeIn 0.2s ease;
+}
+
+/* 모달 컨테이너 진입 애니메이션 */
+.slide-up-enter {
+  animation: slideUp 0.35s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── 입력 필드 공통 ──────────────────────────────────────────── */
+input, select, textarea {
+  width: 100%;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 15px;
+  padding: 12px 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+
+/* number 입력 스피너(화살표) 제거 */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+input[type=number] { -moz-appearance: textfield; }
+
+/* select 화살표 커스텀 */
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 36px;
+}
+
+/* select option 다크 배경 */
+select option {
+  background: var(--surface-2);
+  color: var(--text-primary);
+}
+
+/* label */
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* ── 버튼 공통 ───────────────────────────────────────────────── */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px 20px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.1s;
+  letter-spacing: -0.01em;
+}
+
+.btn:active {
+  transform: scale(0.98);
+  opacity: 0.9;
+}
+
+/* 스타일 변형 */
+.btn-danger  { background: var(--danger);  color: #fff; }
+.btn-warning { background: var(--warning); color: #000; }
+.btn-success { background: var(--success); color: #fff; }
+.btn-accent  { background: var(--accent);  color: #fff; }
+.btn-ghost {
+  background: var(--surface-3);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+}
+
+/* ── 배지 ────────────────────────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.badge-danger  { background: rgba(239,68,68,0.2);   color: var(--danger); }
+.badge-warning { background: rgba(245,158,11,0.2);  color: var(--warning); }
+.badge-success { background: rgba(16,185,129,0.2);  color: var(--success); }
+.badge-accent  { background: var(--accent-dim);      color: var(--accent); }
+
+/* ── 스켈레톤 로딩 ───────────────────────────────────────────── */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--surface-2) 25%,
+    var(--surface-3) 50%,
+    var(--surface-2) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-sm);
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── 토스트 알림 ─────────────────────────────────────────────── */
+#toast-container {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: calc(100% - 32px);
+  max-width: 398px;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 500;
+  pointer-events: auto;
+  animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+  backdrop-filter: blur(12px);
+}
+
+.toast-success {
+  background: rgba(16,185,129,0.9);
+  color: #fff;
+}
+.toast-warning {
+  background: rgba(245,158,11,0.9);
+  color: #000;
+}
+.toast-error {
+  background: rgba(239,68,68,0.9);
+  color: #fff;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes toastOut {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-8px); }
+}
+
+/* ── 섹션 구분선 ─────────────────────────────────────────────── */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 16px 0;
+}
+
+/* ── 헤더 ────────────────────────────────────────────────────── */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 12px;
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 50;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ── 하단 탭바 ───────────────────────────────────────────────── */
+#tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  display: flex;
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
+  z-index: 60;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+/* ── 메인 컨텐츠 영역 ────────────────────────────────────────── */
+#main-content {
+  padding: 16px 16px 0;
+  overflow-y: auto;
+  flex: 1;
+  padding-bottom: 96px; /* 탭바 높이 + 여백 */
+}
+
+/* ── 위험도 게이지 바 ────────────────────────────────────────── */
+.gauge-track {
+  height: 8px;
+  background: var(--surface-3);
+  border-radius: 100px;
+  overflow: hidden;
+}
+
+.gauge-fill {
+  height: 100%;
+  border-radius: 100px;
+  transition: width 0.6s cubic-bezier(0.16,1,0.3,1);
+}
+
+/* ── 결과 카드 그리드 ────────────────────────────────────────── */
+.result-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.result-item {
+  background: var(--surface-3);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  text-align: center;
+}
+
+.result-item .val {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: -0.03em;
+}
+
+.result-item .lbl {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* ── 온보딩 모드 선택 카드 ───────────────────────────────────── */
+.mode-card {
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  background: var(--surface-2);
+}
+
+.mode-card.selected {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+
+/* ── 타임라인 기록 리스트 ────────────────────────────────────── */
+.log-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.log-item:last-child {
+  border-bottom: none;
+}
+
+.log-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+/* ── 설정 섹션 ───────────────────────────────────────────────── */
+.settings-section {
+  margin-bottom: 24px;
+}
+
+.settings-section h3 {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 12px;
+}
+
+/* ── 버전 표기 ───────────────────────────────────────────────── */
+.version-tag {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 24px 0 8px;
+}
+
+/* ── FAB (플로팅 액션 버튼) ──────────────────────────────────── */
+#fab-btn {
+  position: fixed;
+  bottom: 88px;
+  right: 20px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  font-size: 26px;
+  font-weight: 300;
+  cursor: pointer;
+  z-index: 65;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4), 0 0 16px var(--accent-dim);
+  transition: transform 0.25s cubic-bezier(0.16,1,0.3,1);
+  line-height: 1;
+}
+
+#fab-btn.visible { display: flex; }
+
+#fab-btn.open { transform: rotate(45deg); }
+
+/* ── 바텀시트 백드롭 ─────────────────────────────────────────── */
+#sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 70;
+  display: none;
+}
+
+#sheet-backdrop.open {
+  display: block;
+  animation: fadeIn 0.2s ease;
+}
+
+/* ── 바텀시트 컨테이너 ──────────────────────────────────────── */
+#bottom-sheet {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%) translateY(105%);
+  width: 100%;
+  max-width: 430px;
+  background: var(--surface-2);
+  border-radius: 20px 20px 0 0;
+  border-top: 1px solid var(--border);
+  z-index: 75;
+  transition: transform 0.35s cubic-bezier(0.16,1,0.3,1);
+  padding-bottom: env(safe-area-inset-bottom, 16px);
+}
+
+#bottom-sheet.open {
+  transform: translateX(-50%) translateY(0);
+}
+
+/* 드래그 핸들 */
+.sheet-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  margin: 12px auto 0;
+}
+
+/* 시트 탭바 */
+.sheet-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  margin: 12px 0 0;
+}
+
+.sheet-tab-btn {
+  flex: 1;
+  padding: 10px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+  margin-bottom: -1px;
+}
+
+.sheet-tab-btn.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* 시트 패널 */
+.sheet-panel {
+  display: none;
+  padding: 16px;
+}
+
+.sheet-panel.active {
+  display: block;
+}

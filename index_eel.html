@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>GlucoGuide</title>
+
+  <!-- Pretendard 폰트 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            surface:   '#0f0f14',
+            'surface-2': '#16161d',
+            'surface-3': '#1e1e28',
+          },
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Chart.js 4 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+
+  <!-- Eel (Python 백엔드 자동 주입) -->
+  <script type="text/javascript" src="/eel.js"></script>
+
+  <!-- 커스텀 CSS -->
+  <link rel="stylesheet" href="css/app.css">
+</head>
+
+<body class="bg-surface text-white font-sans max-w-[430px] mx-auto min-h-dvh flex flex-col relative overflow-x-hidden">
+
+  <!-- ============================================================
+       1. 의료 면책 모달 (앱 최초 실행 시 표시)
+       ============================================================ -->
+  <div id="disclaimerModal" class="modal-overlay open">
+    <div class="w-full max-w-[398px] bg-surface-2 rounded-2xl p-6 slide-up-enter border border-white/5">
+
+      <!-- 헤더 -->
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-12 h-12 rounded-2xl bg-red-500/20 flex items-center justify-center text-2xl shrink-0">
+          ⚕️
+        </div>
+        <div>
+          <h2 class="text-lg font-bold">의료 면책 조항</h2>
+          <p class="text-xs text-[var(--text-muted)]">이용 전 반드시 읽어주세요</p>
+        </div>
+      </div>
+
+      <!-- 본문 -->
+      <div class="bg-surface-3 rounded-xl p-4 mb-5 space-y-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+        <p>
+          본 앱은 <strong class="text-white">건강 관리 보조 도구</strong>이며,
+          의료 조언·진단·치료를 대체하지 않습니다.
+        </p>
+        <p>
+          인슐린 용량을 비롯한 <strong class="text-white">모든 수치는 반드시 담당 의료진과 상의</strong>하여
+          결정하시기 바랍니다.
+        </p>
+        <p>
+          혈당 이상, 저혈당·고혈당 증상 등 응급 상황에서는
+          즉시 <strong class="text-red-400">119에 연락</strong>하세요.
+        </p>
+      </div>
+
+      <!-- 동의 버튼 -->
+      <button
+        onclick="acceptDisclaimer()"
+        class="btn btn-accent w-full active:scale-[0.98]"
+      >
+        ✅ 내용을 확인했으며 동의합니다
+      </button>
+
+      <p class="text-center text-xs text-[var(--text-muted)] mt-3">
+        동의 후 앱을 사용할 수 있습니다
+      </p>
+    </div>
+  </div>
+
+
+  <!-- ============================================================
+       2. 로그인 화면
+       ============================================================ -->
+  <div id="loginScreen" class="screen overflow-y-auto pb-8">
+    <div class="px-5 pt-12 pb-4">
+
+      <!-- 로고 -->
+      <div class="text-center mb-8">
+        <div class="text-5xl mb-3">🩺</div>
+        <h1 class="text-2xl font-black tracking-tight">GlucoGuide</h1>
+        <p class="text-sm text-[var(--text-muted)] mt-1">로그인하여 시작하세요</p>
+      </div>
+
+      <!-- 기존 계정 목록 (JS 동적) -->
+      <div id="account-list" class="mb-5"></div>
+
+      <!-- 로그인 폼 -->
+      <div id="login-form" class="glow-card mb-4">
+        <h2 class="text-sm font-bold text-[var(--text-secondary)] uppercase tracking-widest mb-4">
+          로그인
+        </h2>
+        <div class="space-y-3">
+          <div>
+            <label for="login-name">이름</label>
+            <input type="text" id="login-name" placeholder="홍길동" maxlength="20"
+              autocomplete="username">
+          </div>
+          <div>
+            <label for="login-pw">비밀번호</label>
+            <input type="password" id="login-pw" placeholder="비밀번호 입력"
+              autocomplete="current-password"
+              onkeydown="if(event.key==='Enter') _submitLogin()">
+          </div>
+        </div>
+        <button
+          id="login-btn"
+          onclick="_submitLogin()"
+          class="btn btn-accent mt-4 active:scale-[0.98]"
+        >
+          🔑 로그인
+        </button>
+      </div>
+
+      <!-- 새 계정 만들기 -->
+      <button
+        onclick="switchScreen('onboarding')"
+        class="btn btn-ghost text-sm py-3"
+      >
+        ✨ 새 계정 만들기
+      </button>
+
+      <p class="text-center text-xs text-[var(--text-muted)] mt-4">
+        모든 데이터는 이 기기에만 저장됩니다 🔒
+      </p>
+    </div>
+  </div>
+
+
+  <!-- ============================================================
+       3. 온보딩 화면
+       ============================================================ -->
+  <div id="onboarding" class="screen overflow-y-auto pb-8">
+    <div class="px-5 pt-10 pb-4">
+
+      <!-- 로고 영역 -->
+      <div class="text-center mb-8">
+        <div class="text-5xl mb-3">🩺</div>
+        <h1 class="text-2xl font-black tracking-tight">GlucoGuide</h1>
+        <p class="text-sm text-[var(--text-muted)] mt-1">통합 건강 관리 시작하기</p>
+      </div>
+
+      <!-- 기본 정보 입력 -->
+      <div class="glow-card mb-4">
+        <h2 class="text-sm font-bold text-[var(--text-secondary)] uppercase tracking-widest mb-4">기본 정보</h2>
+
+        <div class="space-y-3">
+          <!-- 이름 -->
+          <div>
+            <label for="ob-name">이름</label>
+            <input type="text" id="ob-name" placeholder="홍길동" maxlength="20">
+          </div>
+
+          <!-- 나이 / 성별 -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="ob-age">나이</label>
+              <input type="number" id="ob-age" placeholder="25" min="1" max="150">
+            </div>
+            <div>
+              <label for="ob-gender">성별</label>
+              <select id="ob-gender">
+                <option value="male">남성</option>
+                <option value="female">여성</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 키 / 체중 -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="ob-height">키 (cm)</label>
+              <input type="number" id="ob-height" placeholder="170" min="50" max="250">
+            </div>
+            <div>
+              <label for="ob-weight">체중 (kg)</label>
+              <input type="number" id="ob-weight" placeholder="65" min="10" max="300">
+            </div>
+          </div>
+
+          <!-- 활동 수준 -->
+          <div>
+            <label for="ob-activity">활동 수준</label>
+            <select id="ob-activity">
+              <option value="sedentary">거의 안 움직임 (사무직)</option>
+              <option value="light">가벼운 운동 (주 1~3일)</option>
+              <option value="moderate" selected>중간 운동 (주 3~5일)</option>
+              <option value="active">강한 운동 (주 6~7일)</option>
+              <option value="very_active">매우 강한 운동 (운동선수)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 사용 모드 선택 -->
+      <div class="mb-5">
+        <h2 class="text-sm font-bold text-[var(--text-secondary)] uppercase tracking-widest mb-3 px-1">
+          사용 모드 선택
+        </h2>
+
+        <div class="space-y-2">
+          <!-- 당뇨인 -->
+          <div
+            class="mode-card flex items-center gap-4"
+            data-mode="diabetic"
+            onclick="selectMode(this, '#ef4444')"
+          >
+            <div class="w-11 h-11 rounded-xl bg-red-500/20 flex items-center justify-center text-2xl shrink-0">
+              💉
+            </div>
+            <div class="flex-1">
+              <div class="font-bold text-sm">당뇨 관리</div>
+              <div class="text-xs text-[var(--text-muted)] mt-0.5">인슐린 계산 · IOB 추적 · CGM 시각화</div>
+            </div>
+          </div>
+
+          <!-- 당뇨 위험군 -->
+          <div
+            class="mode-card flex items-center gap-4"
+            data-mode="pre_diabetic"
+            onclick="selectMode(this, '#f59e0b')"
+          >
+            <div class="w-11 h-11 rounded-xl bg-amber-500/20 flex items-center justify-center text-2xl shrink-0">
+              ⚠️
+            </div>
+            <div class="flex-1">
+              <div class="font-bold text-sm">혈당 예방 관리</div>
+              <div class="text-xs text-[var(--text-muted)] mt-0.5">스파이크 추적 · 식단 가이드 · 골든타임</div>
+            </div>
+          </div>
+
+          <!-- 일반인 (기본 선택) -->
+          <div
+            class="mode-card selected flex items-center gap-4"
+            data-mode="general"
+            onclick="selectMode(this, '#10b981')"
+            style="--accent:#10b981;border-color:#10b981"
+          >
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/20 flex items-center justify-center text-2xl shrink-0">
+              💪
+            </div>
+            <div class="flex-1">
+              <div class="font-bold text-sm">헬스 & 영양 관리</div>
+              <div class="text-xs text-[var(--text-muted)] mt-0.5">BMR/TDEE · 탄단지 계산 · 체지방 최적화</div>
+            </div>
+            <span class="badge badge-success shrink-0">기본</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 비밀번호 설정 -->
+      <div class="glow-card mb-5">
+        <h2 class="text-sm font-bold text-[var(--text-secondary)] uppercase tracking-widest mb-4">
+          비밀번호 설정
+        </h2>
+        <div class="space-y-3">
+          <div>
+            <label for="ob-pw">비밀번호 (4자 이상)</label>
+            <input type="password" id="ob-pw" placeholder="비밀번호 입력" autocomplete="new-password">
+          </div>
+          <div>
+            <label for="ob-pw2">비밀번호 확인</label>
+            <input type="password" id="ob-pw2" placeholder="비밀번호 재입력" autocomplete="new-password">
+          </div>
+        </div>
+      </div>
+
+      <!-- 시작 버튼 -->
+      <button
+        onclick="submitOnboarding()"
+        class="btn btn-accent text-base py-4 active:scale-[0.98]"
+      >
+        🚀 GlucoGuide 시작하기
+      </button>
+
+      <button
+        onclick="switchScreen('loginScreen')"
+        class="btn btn-ghost text-sm py-3 mt-2"
+      >
+        ← 로그인으로 돌아가기
+      </button>
+
+      <p class="text-center text-xs text-[var(--text-muted)] mt-3">
+        모든 데이터는 기기에 안전하게 저장됩니다 🔒
+      </p>
+    </div>
+  </div>
+
+
+  <!-- ============================================================
+       3. 메인 앱 화면
+       ============================================================ -->
+  <div id="mainApp" class="screen flex flex-col min-h-dvh">
+
+    <!-- 헤더 -->
+    <header class="app-header">
+      <div>
+        <p id="header-greeting" class="text-sm font-semibold truncate max-w-[220px]">안녕하세요 👋</p>
+        <p class="text-xs text-[var(--text-muted)]">오늘도 건강하게!</p>
+      </div>
+      <span id="header-mode-badge" class="badge badge-accent text-xs">
+        💪 헬스 관리
+      </span>
+    </header>
+
+    <!-- 탭 컨텐츠 영역 -->
+    <main id="main-content" class="flex-1 overflow-y-auto px-4 pt-4 pb-24">
+
+      <!-- ── 홈 탭 ── -->
+      <div id="tab-home" class="tab-content">
+        <!-- 요약 카드 (JS 동적 생성) -->
+        <div id="summary-cards"></div>
+
+        <!-- CTA 버튼 (JS 동적 생성) -->
+        <div id="cta-container"></div>
+
+        <!-- 추이 차트 -->
+        <div class="glow-card mb-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-[var(--text-secondary)]">📈 최근 7일 추이</h3>
+            <span class="text-xs text-[var(--text-muted)]">일간 기록</span>
+          </div>
+          <div class="h-[160px]">
+            <canvas id="dailyChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 빠른 기록 버튼 3개 -->
+        <div class="mb-4">
+          <h3 class="text-xs font-bold text-[var(--text-muted)] uppercase tracking-widest mb-3">빠른 기록</h3>
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              onclick="switchTab('record'); setTimeout(()=>document.getElementById('quick-glucose')?.scrollIntoView({behavior:'smooth'}),100)"
+              class="glow-card flex flex-col items-center gap-2 py-4 active:scale-[0.98] cursor-pointer"
+            >
+              <span class="text-2xl">🩸</span>
+              <span class="text-xs font-semibold">혈당</span>
+            </button>
+            <button
+              onclick="switchTab('record'); setTimeout(()=>document.getElementById('quick-meal')?.scrollIntoView({behavior:'smooth'}),100)"
+              class="glow-card flex flex-col items-center gap-2 py-4 active:scale-[0.98] cursor-pointer"
+            >
+              <span class="text-2xl">🍽️</span>
+              <span class="text-xs font-semibold">식사</span>
+            </button>
+            <button
+              onclick="switchTab('record'); setTimeout(()=>document.getElementById('quick-exercise')?.scrollIntoView({behavior:'smooth'}),100)"
+              class="glow-card flex flex-col items-center gap-2 py-4 active:scale-[0.98] cursor-pointer"
+            >
+              <span class="text-2xl">🏃</span>
+              <span class="text-xs font-semibold">운동</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 계산기 탭 (모드별 JS 렌더) ── -->
+      <div id="tab-calculator" class="tab-content" style="display:none">
+        <div id="calc-content">
+          <!-- JS가 모드별로 동적 주입: diabetic→인슐린폼 / pre_diabetic→스파이크폼 / general→영양패널 -->
+        </div>
+      </div>
+
+      <!-- ── 기록 탭 ── -->
+      <div id="tab-record" class="tab-content" style="display:none">
+
+        <!-- 혈당 기록 -->
+        <div id="quick-glucose" class="glow-card mb-4">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="text-xl">🩸</span>
+            <h3 class="text-sm font-bold">혈당 기록</h3>
+          </div>
+          <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="log-glucose-val">혈당 수치 (mg/dL)</label>
+                <input type="number" id="log-glucose-val" placeholder="예: 125" min="20" max="600">
+              </div>
+              <div>
+                <label for="log-glucose-memo">측정 시점</label>
+                <select id="log-glucose-memo">
+                  <option value="공복">공복</option>
+                  <option value="식후 1시간">식후 1시간</option>
+                  <option value="식후 2시간">식후 2시간</option>
+                  <option value="취침 전">취침 전</option>
+                  <option value="기타">기타</option>
+                </select>
+              </div>
+            </div>
+            <button
+              onclick="_submitGlucoseLog()"
+              class="btn btn-ghost text-sm py-3 active:scale-[0.98]"
+              id="glucose-save-btn"
+            >
+              💾 혈당 저장
+            </button>
+          </div>
+        </div>
+
+        <!-- 식단 기록 -->
+        <div id="quick-meal" class="glow-card mb-4">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="text-xl">🍽️</span>
+            <h3 class="text-sm font-bold">식단 기록</h3>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label for="log-meal-name">음식 이름</label>
+              <input type="text" id="log-meal-name" placeholder="예: 현미밥 + 된장찌개" maxlength="50">
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="log-meal-carbs">탄수화물 (g)</label>
+                <input type="number" id="log-meal-carbs" placeholder="0" min="0" max="500">
+              </div>
+              <div>
+                <label for="log-meal-protein">단백질 (g)</label>
+                <input type="number" id="log-meal-protein" placeholder="0" min="0" max="200">
+              </div>
+              <div>
+                <label for="log-meal-fat">지방 (g)</label>
+                <input type="number" id="log-meal-fat" placeholder="0" min="0" max="200">
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="log-meal-cal">칼로리 (kcal)</label>
+                <input type="number" id="log-meal-cal" placeholder="0" min="0" max="3000">
+              </div>
+              <div>
+                <label for="log-meal-gi">GI 등급</label>
+                <select id="log-meal-gi">
+                  <option value="low">저GI</option>
+                  <option value="medium" selected>중GI</option>
+                  <option value="high">고GI</option>
+                </select>
+              </div>
+            </div>
+            <button
+              onclick="_submitMealLog(this)"
+              class="btn btn-ghost text-sm py-3 active:scale-[0.98]"
+            >
+              💾 식단 저장
+            </button>
+          </div>
+        </div>
+
+        <!-- 운동 기록 -->
+        <div id="quick-exercise" class="glow-card mb-4">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="text-xl">🏃</span>
+            <h3 class="text-sm font-bold">운동 기록</h3>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label for="log-ex-type">운동 종류</label>
+              <input type="text" id="log-ex-type" placeholder="예: 걷기, 자전거, 수영" maxlength="30">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="log-ex-duration">운동 시간 (분)</label>
+                <input type="number" id="log-ex-duration" placeholder="30" min="1" max="480">
+              </div>
+              <div>
+                <label for="log-ex-intensity">강도</label>
+                <select id="log-ex-intensity">
+                  <option value="light">가벼움</option>
+                  <option value="moderate" selected>중간</option>
+                  <option value="intense">고강도</option>
+                </select>
+              </div>
+            </div>
+            <button
+              onclick="_submitExerciseLog(this)"
+              class="btn btn-ghost text-sm py-3 active:scale-[0.98]"
+            >
+              💾 운동 저장
+            </button>
+          </div>
+        </div>
+
+        <!-- 최근 기록 리스트 -->
+        <div class="glow-card mb-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-[var(--text-secondary)]">📋 최근 기록</h3>
+            <button
+              onclick="_loadRecentLogs()"
+              class="text-xs text-[var(--accent)] font-semibold"
+            >새로고침</button>
+          </div>
+          <div id="recent-logs">
+            <div class="text-center py-6 text-[var(--text-muted)] text-sm">
+              위 저장 버튼으로 기록을 추가하세요
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 분석 탭 ── -->
+      <div id="tab-analysis" class="tab-content" style="display:none">
+
+        <!-- 7일 추이 막대 차트 -->
+        <div class="glow-card mb-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-[var(--text-secondary)]">📊 7일 주간 추이</h3>
+          </div>
+          <div class="h-[180px]">
+            <canvas id="weeklyChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 주간 요약 카드 -->
+        <div class="glow-card mb-4">
+          <h3 class="text-sm font-bold text-[var(--text-secondary)] mb-3">📝 주간 요약</h3>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="result-item">
+              <div class="val text-base" id="weekly-count">--</div>
+              <div class="lbl">총 기록</div>
+            </div>
+            <div class="result-item">
+              <div class="val text-base" id="weekly-avg">--</div>
+              <div class="lbl">평균값</div>
+            </div>
+            <div class="result-item">
+              <div class="val text-base" id="weekly-max">--</div>
+              <div class="lbl">최고값</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BMI 카드 (JS 동적) -->
+        <div id="bmi-card" class="mb-4"></div>
+
+        <!-- 탄단지 도넛 차트 -->
+        <div class="glow-card mb-4">
+          <h3 class="text-sm font-bold text-[var(--text-secondary)] mb-3">🥗 영양소 목표 비율</h3>
+          <div class="h-[220px]">
+            <canvas id="macroChart"></canvas>
+          </div>
+        </div>
+
+        <!-- AI 식단 분석 -->
+        <div class="mb-4">
+          <button
+            id="diet-analysis-btn"
+            class="btn btn-accent"
+            onclick="runDietAnalysis(this)"
+          >
+            🤖 AI 식단 분석 실행
+          </button>
+        </div>
+        <div id="diet-advice-result"></div>
+      </div>
+
+      <!-- ── 설정 탭 ── -->
+      <div id="tab-settings" class="tab-content" style="display:none">
+        <!-- JS renderSettingsPanel()이 동적 주입 -->
+      </div>
+
+    </main><!-- /#main-content -->
+
+    <!-- 하단 탭바 (JS renderTabs()가 동적 생성) -->
+    <nav id="tab-bar"></nav>
+
+  </div><!-- /#mainApp -->
+
+
+  <!-- ============================================================
+       4. FAB + 바텀시트 (빠른 기록)
+       ============================================================ -->
+
+  <!-- 백드롭 (시트 외부 클릭 시 닫기) -->
+  <div id="sheet-backdrop" onclick="closeFABSheet()"></div>
+
+  <!-- 바텀시트 -->
+  <div id="bottom-sheet">
+    <div class="sheet-handle"></div>
+
+    <!-- 시트 탭 헤더 -->
+    <div class="sheet-tabs">
+      <button class="sheet-tab-btn active" onclick="switchSheetTab('sh-glucose')">🩸 혈당</button>
+      <button class="sheet-tab-btn"        onclick="switchSheetTab('sh-meal')">🍽️ 식사</button>
+      <button class="sheet-tab-btn"        onclick="switchSheetTab('sh-exercise')">🏃 운동</button>
+    </div>
+
+    <!-- 패널 1: 혈당 -->
+    <div id="sh-glucose" class="sheet-panel active">
+      <div class="grid grid-cols-2 gap-3" style="margin-bottom:12px">
+        <div>
+          <label for="sh-bg-val">혈당 (mg/dL)</label>
+          <input type="number" id="sh-bg-val" placeholder="125" min="20" max="600">
+        </div>
+        <div>
+          <label for="sh-bg-memo">측정 시점</label>
+          <select id="sh-bg-memo">
+            <option value="공복">공복</option>
+            <option value="식후 1시간">식후 1h</option>
+            <option value="식후 2시간">식후 2h</option>
+            <option value="취침 전">취침 전</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-accent" onclick="_sheetSaveGlucose(this)">💾 혈당 저장</button>
+    </div>
+
+    <!-- 패널 2: 식사 -->
+    <div id="sh-meal" class="sheet-panel">
+      <div style="margin-bottom:12px">
+        <label for="sh-meal-name">음식 이름</label>
+        <input type="text" id="sh-meal-name" placeholder="예: 현미밥 + 된장찌개" maxlength="50">
+      </div>
+      <div class="grid grid-cols-2 gap-3" style="margin-bottom:12px">
+        <div>
+          <label for="sh-meal-carbs">탄수화물 (g)</label>
+          <input type="number" id="sh-meal-carbs" placeholder="60" min="0" max="500">
+        </div>
+        <div>
+          <label for="sh-meal-gi">GI 등급</label>
+          <select id="sh-meal-gi">
+            <option value="low">저GI</option>
+            <option value="medium" selected>중GI</option>
+            <option value="high">고GI</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-accent" onclick="_sheetSaveMeal(this)">💾 식사 저장</button>
+    </div>
+
+    <!-- 패널 3: 운동 -->
+    <div id="sh-exercise" class="sheet-panel">
+      <div style="margin-bottom:12px">
+        <label for="sh-ex-type">운동 종류</label>
+        <input type="text" id="sh-ex-type" placeholder="예: 걷기" maxlength="30">
+      </div>
+      <div class="grid grid-cols-2 gap-3" style="margin-bottom:12px">
+        <div>
+          <label for="sh-ex-duration">시간 (분)</label>
+          <input type="number" id="sh-ex-duration" placeholder="30" min="1" max="480">
+        </div>
+        <div>
+          <label for="sh-ex-intensity">강도</label>
+          <select id="sh-ex-intensity">
+            <option value="light">가벼움</option>
+            <option value="moderate" selected>중간</option>
+            <option value="intense">고강도</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-accent" onclick="_sheetSaveExercise(this)">💾 운동 저장</button>
+    </div>
+  </div>
+
+  <!-- FAB 버튼 -->
+  <button id="fab-btn" onclick="toggleFABSheet()" aria-label="빠른 기록">+</button>
+
+  <!-- ============================================================
+       5. 토스트 알림 컨테이너
+       ============================================================ -->
+  <div id="toast-container"></div>
+
+
+  <!-- ============================================================
+       인라인 헬퍼 스크립트 (HTML-level 이벤트 핸들러 보조)
+       ============================================================ -->
+  <script>
+    /**
+     * 온보딩 모드 카드 선택.
+     * 이전 선택 초기화 → 현재 카드 selected 추가 + accent 변경.
+     * @param {HTMLElement} el    - 클릭된 mode-card
+     * @param {string}      color - 해당 모드 accent hex
+     */
+    function selectMode(el, color) {
+      // 모든 mode-card 선택 해제
+      document.querySelectorAll('.mode-card').forEach(card => {
+        card.classList.remove('selected');
+        card.style.removeProperty('--accent');
+        card.style.removeProperty('border-color');
+        // "기본" 배지 제거
+        const badge = card.querySelector('.badge');
+        if (badge) badge.remove();
+      });
+
+      // 선택된 카드 강조
+      el.classList.add('selected');
+      el.style.setProperty('--accent', color);
+      el.style.setProperty('border-color', color);
+
+      // 테마 미리보기
+      applyTheme(color);
+    }
+
+    /**
+     * 혈당 기록 폼 제출 핸들러.
+     */
+    async function _submitGlucoseLog() {
+      const val  = document.getElementById('log-glucose-val')?.value;
+      const memo = document.getElementById('log-glucose-memo')?.value || '';
+      const res  = await saveGlucose(val, memo);
+      if (res?.success) await _loadRecentLogs();
+    }
+
+    /**
+     * 식단 기록 폼 제출 핸들러.
+     * @param {HTMLElement} btn - 클릭된 버튼 (비활성화 전달용)
+     */
+    async function _submitMealLog(btn) {
+      const name = document.getElementById('log-meal-name')?.value?.trim();
+      if (!name) { showToast('음식 이름을 입력해주세요.', 'warning'); return; }
+
+      const carbs = parseFloat(document.getElementById('log-meal-carbs')?.value) || 0;
+      const protein = parseFloat(document.getElementById('log-meal-protein')?.value) || 0;
+      const fat = parseFloat(document.getElementById('log-meal-fat')?.value) || 0;
+
+      if (carbs === 0 && protein === 0 && fat === 0) {
+        showToast('탄수화물, 단백질, 지방 중 하나 이상 입력해주세요.', 'warning'); return;
+      }
+
+      const res = await saveMeal({
+        name,
+        carbs_g:   carbs,
+        protein_g: protein,
+        fat_g:     fat,
+        calories:  parseFloat(document.getElementById('log-meal-cal')?.value) || 0,
+        gi_level:  document.getElementById('log-meal-gi')?.value || 'medium',
+      }, btn);
+
+      if (res?.success) {
+        // 폼 초기화
+        ['log-meal-name','log-meal-carbs','log-meal-protein','log-meal-fat','log-meal-cal']
+          .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        await _loadRecentLogs();
+      }
+    }
+
+    /**
+     * 운동 기록 폼 제출 핸들러.
+     * @param {HTMLElement} btn - 클릭된 버튼 (비활성화 전달용)
+     */
+    async function _submitExerciseLog(btn) {
+      const type = document.getElementById('log-ex-type')?.value?.trim();
+      if (!type) { showToast('운동 종류를 입력해주세요.', 'warning'); return; }
+
+      const duration = parseInt(document.getElementById('log-ex-duration')?.value) || 0;
+      if (duration < 1) { showToast('운동 시간(분)을 입력해주세요.', 'warning'); return; }
+
+      const res = await saveExercise({
+        type,
+        duration_min: duration,
+        intensity: document.getElementById('log-ex-intensity')?.value || 'moderate',
+      }, btn);
+
+      if (res?.success) {
+        // 폼 초기화
+        ['log-ex-type','log-ex-duration']
+          .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        await _loadRecentLogs();
+      }
+    }
+
+    /**
+     * 최근 기록 로드 및 렌더링.
+     */
+    async function _loadRecentLogs() {
+      const user = AppState.user;
+      if (!user) return;
+
+      // 모드별 우선 테이블 결정
+      const table = user.user_type === 'diabetic' ? 'glucose' : 'meals';
+      const records = await loadHistory(table, 7);
+
+      // 최근 기록 + 운동 기록 합치기
+      const exerciseRecords = await loadHistory('exercise', 7);
+      const combined = [...records, ...exerciseRecords]
+        .sort((a, b) => new Date(b.recorded_at) - new Date(a.recorded_at))
+        .slice(0, 15);
+
+      renderLogList(combined, 'recent-logs');
+
+      // 주간 요약 통계 업데이트
+      if (records.length > 0) {
+        const vals = records
+          .map(r => r.value || r.calories || 0)
+          .filter(v => v > 0);
+        if (vals.length) {
+          document.getElementById('weekly-count').textContent = vals.length;
+          document.getElementById('weekly-avg').textContent   = Math.round(vals.reduce((a,b)=>a+b,0)/vals.length);
+          document.getElementById('weekly-max').textContent   = Math.max(...vals);
+        }
+      }
+    }
+  </script>
+
+  <!-- JS 파일 로드 (순서 중요: charts → i18n → ui → app) -->
+  <script src="js/charts.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>

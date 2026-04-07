@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>개인정보 처리방침 — GlucoGuide</title>
+  <style>
+    :root {
+      --bg:      #0f0f14;
+      --bg2:     #16161d;
+      --bg3:     #1e1e28;
+      --text:    #e4e4e7;
+      --muted:   #a1a1aa;
+      --accent:  #10b981;
+      --border:  rgba(255,255,255,0.06);
+      --radius:  12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont,
+                   'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 헤더 */
+    .header {
+      text-align: center;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 40px;
+    }
+    .header .logo { font-size: 48px; margin-bottom: 12px; }
+    .header h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+    }
+    .header p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* 섹션 */
+    section {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    p, li {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li::before {
+      content: '•';
+      color: var(--accent);
+      margin-right: 8px;
+    }
+
+    strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* 강조 박스 */
+    .highlight {
+      background: rgba(16,185,129,0.08);
+      border: 1px solid rgba(16,185,129,0.2);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-top: 12px;
+    }
+    .highlight p {
+      color: var(--text);
+      font-size: 13px;
+      margin: 0;
+    }
+
+    /* 경고 박스 */
+    .warning-box {
+      background: rgba(239,68,68,0.08);
+      border: 1px solid rgba(239,68,68,0.2);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-top: 12px;
+    }
+    .warning-box p {
+      color: #fca5a5;
+      font-size: 13px;
+      margin: 0;
+    }
+
+    /* 테이블 */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+    th {
+      background: var(--bg3);
+      color: var(--text);
+      font-weight: 600;
+    }
+    td { color: var(--muted); }
+
+    /* 연락처 */
+    .contact-box {
+      background: var(--bg3);
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+    .contact-box a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    /* 하단 */
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 40px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 헤더 -->
+  <div class="header">
+    <div class="logo">🩺</div>
+    <h1>개인정보 처리방침</h1>
+    <p>GlucoGuide · 최종 수정일: 2025년 1월 1일</p>
+  </div>
+
+
+  <!-- 1. 개요 -->
+  <section>
+    <h2>📋 1. 개요</h2>
+    <p>
+      GlucoGuide(이하 "본 앱")는 사용자의 개인정보 보호를 최우선으로 생각합니다.
+      본 방침은 본 앱이 수집하는 정보, 사용 방식, 보관 방법에 대해 설명합니다.
+    </p>
+    <div class="highlight">
+      <p>
+        ✅ <strong>핵심 원칙</strong>: 본 앱의 모든 데이터는
+        사용자의 기기 내에만 저장됩니다. 외부 서버로 전송되거나
+        제3자에게 제공되지 않습니다.
+      </p>
+    </div>
+  </section>
+
+
+  <!-- 2. 수집 항목 -->
+  <section>
+    <h2>📊 2. 수집하는 개인정보 항목</h2>
+    <p>본 앱은 서비스 제공을 위해 다음 정보를 수집합니다.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>분류</th>
+          <th>수집 항목</th>
+          <th>수집 목적</th>
+          <th>보관 위치</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>기본 프로필</td>
+          <td>이름, 나이, 성별, 키(cm), 체중(kg)</td>
+          <td>BMR/TDEE 계산, 사용자 맞춤 설정</td>
+          <td>기기 내 SQLite DB</td>
+        </tr>
+        <tr>
+          <td>건강 설정</td>
+          <td>활동 수준, 사용 모드, CIR, ISF, 목표 혈당</td>
+          <td>인슐린 계산, 모드별 UI 구성</td>
+          <td>기기 내 SQLite DB</td>
+        </tr>
+        <tr>
+          <td>혈당 기록</td>
+          <td>혈당 수치(mg/dL), 측정 시점, 기록 일시</td>
+          <td>혈당 추이 분석, 차트 표시</td>
+          <td>기기 내 SQLite DB</td>
+        </tr>
+        <tr>
+          <td>식사 기록</td>
+          <td>음식명, 탄수화물/단백질/지방(g), 칼로리, GI등급</td>
+          <td>영양 분석, 스파이크 위험도 계산</td>
+          <td>기기 내 SQLite DB</td>
+        </tr>
+        <tr>
+          <td>운동 기록</td>
+          <td>운동 종류, 시간(분), 강도</td>
+          <td>인슐린 보정, 칼로리 소비 추적</td>
+          <td>기기 내 SQLite DB</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+
+  <!-- 3. 정보 저장 방식 -->
+  <section>
+    <h2>🔒 3. 정보 저장 방식 및 보관 기간</h2>
+    <ul>
+      <li>
+        모든 데이터는 <strong>사용자의 기기 내 SQLite 데이터베이스</strong>
+        (<code>data/glucoguide.db</code>)에만 저장됩니다.
+      </li>
+      <li>
+        <strong>인터넷 연결이 불필요</strong>하며, 외부 서버 또는 클라우드로
+        데이터가 전송되지 않습니다.
+      </li>
+      <li>
+        앱을 삭제하면 모든 데이터가 함께 삭제됩니다.
+      </li>
+      <li>
+        보관 기간: <strong>앱 삭제 시까지 무기한</strong> (사용자가 직접 관리)
+      </li>
+    </ul>
+
+    <div class="highlight">
+      <p>
+        🔐 데이터베이스 파일은 앱 설치 폴더 내에 생성되며,
+        루팅/탈옥되지 않은 기기에서는 다른 앱이 접근할 수 없습니다.
+      </p>
+    </div>
+  </section>
+
+
+  <!-- 4. 제3자 제공 -->
+  <section>
+    <h2>🚫 4. 개인정보의 제3자 제공</h2>
+    <p>
+      본 앱은 수집한 개인정보를 <strong>제3자에게 제공하지 않습니다.</strong>
+    </p>
+    <ul>
+      <li>광고 네트워크 없음</li>
+      <li>분석 도구(Google Analytics 등) 없음</li>
+      <li>외부 API 호출 없음</li>
+      <li>소셜 로그인 없음</li>
+    </ul>
+  </section>
+
+
+  <!-- 5. 의료 면책 -->
+  <section>
+    <h2>⚕️ 5. 의료 면책 조항</h2>
+    <div class="warning-box">
+      <p>
+        본 앱은 <strong>건강 관리 보조 도구</strong>이며,
+        의료 조언·진단·치료를 대체하지 않습니다.<br><br>
+        인슐린 용량을 비롯한 모든 수치는 반드시
+        <strong>담당 의료진과 상의</strong>하여 결정하시기 바랍니다.<br><br>
+        응급 상황 시 즉시 <strong>119</strong>에 연락하세요.
+      </p>
+    </div>
+  </section>
+
+
+  <!-- 6. 사용자 권리 -->
+  <section>
+    <h2>👤 6. 사용자의 권리</h2>
+    <p>사용자는 언제든지 다음 권리를 행사할 수 있습니다.</p>
+    <ul>
+      <li>
+        <strong>열람권</strong>: 앱 설정 화면에서 저장된 프로필 정보 확인 가능
+      </li>
+      <li>
+        <strong>수정권</strong>: 앱 설정 화면에서 모든 프로필 정보 수정 가능
+      </li>
+      <li>
+        <strong>삭제권</strong>: 앱 삭제 시 모든 데이터 완전 삭제
+        (또는 데이터베이스 파일 직접 삭제)
+      </li>
+      <li>
+        <strong>이식성</strong>: SQLite DB 파일을 직접 복사/백업 가능
+      </li>
+    </ul>
+  </section>
+
+
+  <!-- 7. 어린이 보호 -->
+  <section>
+    <h2>🧒 7. 어린이 개인정보 보호</h2>
+    <p>
+      본 앱은 만 14세 미만 아동을 주요 대상으로 하지 않습니다.
+      만 14세 미만 아동이 사용하는 경우, 보호자의 지도 하에 사용하시기 바랍니다.
+    </p>
+  </section>
+
+
+  <!-- 8. 정책 변경 -->
+  <section>
+    <h2>📝 8. 개인정보 처리방침 변경</h2>
+    <p>
+      본 방침은 법령 또는 서비스 변경에 따라 수정될 수 있습니다.
+      변경 시 앱 업데이트 노트 및 본 페이지를 통해 공지합니다.
+    </p>
+  </section>
+
+
+  <!-- 9. 연락처 -->
+  <section>
+    <h2>📬 9. 개인정보 보호 담당자 및 연락처</h2>
+    <p>개인정보 관련 문의, 열람·수정·삭제 요청은 아래로 연락해 주세요.</p>
+
+    <div class="contact-box">
+      <p><strong>앱 이름</strong>: GlucoGuide</p>
+      <p><strong>개발자</strong>: [개발자 이름 또는 팀명]</p>
+      <p>
+        <strong>이메일</strong>:
+        <a href="mailto:your-email@example.com">your-email@example.com</a>
+      </p>
+      <p>
+        <strong>GitHub</strong>:
+        <a href="https://github.com/yourname/glucoguide" target="_blank">
+          https://github.com/yourname/glucoguide
+        </a>
+      </p>
+      <p>
+        <strong>문의 응답 기간</strong>: 영업일 기준 7일 이내
+      </p>
+    </div>
+  </section>
+
+
+  <!-- 푸터 -->
+  <footer>
+    <p>GlucoGuide 개인정보 처리방침 · 시행일: 2025년 1월 1일</p>
+    <p style="margin-top:6px">
+      본 앱은 오픈소스 프로젝트입니다.
+      소스코드는 GitHub에서 확인하실 수 있습니다.
+    </p>
+  </footer>
+
+</body>
+</html>
